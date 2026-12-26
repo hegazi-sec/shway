@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" class="app">
+<head>
+<meta charset="utf-8">
+<title>Shway</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Shway">
+<script>if (location.protocol !== 'file:') navigator.serviceWorker?.register('sw.js')</script>
+<link rel="stylesheet" media="print" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+*{-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#F2F4F9;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+html.dark,html.dark body{background:#05070F}
+/* nothing shows before the player knows what it runs on (.on); inside a phone app (.app) the ground is the icon's butter until then */
+html:not(.on) body>*{visibility:hidden}.app:not(.on),.app:not(.on) body{background:#FFE04F}
+#stage{position:fixed;inset:0;display:grid;place-content:center;overflow:hidden;overflow:clip}
+#frame{position:relative;flex:none;width:420px;height:892px;box-sizing:border-box;padding:9px;border-radius:71px;background:#05070F;box-shadow:0 0 0 2.5px #3B4266;transform:scale(var(--s,1))}
+.dark #frame{box-shadow:0 0 0 2.5px #4A5280}
+#phone{position:relative;isolation:isolate;width:402px;height:874px;border-radius:62px;overflow:hidden;overflow:clip;background:#FFFFFF}
+.dark #phone{background:#0A0D1E}
+#app{position:absolute;inset:calc(var(--lift,0px)*-1) 0 0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#app input,#app textarea{user-select:text;-webkit-user-select:text}
+#app img{-webkit-user-drag:none}
+#app *{scrollbar-width:none;touch-action:manipulation}#app *::-webkit-scrollbar{display:none}
+.view{position:absolute;inset:0;overflow:hidden;overflow:clip}
+.view.off{visibility:hidden;opacity:0;transform:translateX(-200%)}
+.view>div>div{height:calc(var(--h,874px) + var(--lift,0px))!important}
+#sys{position:absolute;inset:0;z-index:9;pointer-events:none;font:600 17px/22px -apple-system,BlinkMacSystemFont,Inter,system-ui;color:#0A1033;transition:color .15s}
+#clock{position:absolute;left:0;top:21px;width:134px;text-align:center}
+#levels{position:absolute;right:30px;top:26px;height:13px}
+#sys.ar #clock{left:auto;right:0}#sys.ar #levels{right:auto;left:30px;transform:scaleX(-1)}
+#island{position:absolute;left:50%;top:14px;width:125px;height:37px;margin-left:-62.5px;border-radius:19px;background:#000}
+#home{position:absolute;left:50%;bottom:8px;width:139px;height:5px;margin-left:-69.5px;border-radius:3px;background:#0A1033}
+.dark #home{background:#FFFFFF}
+#tools{position:fixed;right:24px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:stretch;gap:8px}
+#tools button{height:44px;padding:0 20px;border:0;border-radius:22px;background:#FFFFFF;color:#0A1033;font:600 15px/20px -apple-system,BlinkMacSystemFont,Inter,system-ui;cursor:pointer}
+.dark #tools button{background:#161B33;color:#F4F6FF}
+/* on a real phone the app fills the screen and the phone draws its own clock and bars, so the space kept for them (--lift) moves out of view */
+.real{--lift:42px}.real #stage{place-content:start}.real #frame{width:402px;height:var(--h);margin-left:var(--x,0);padding:0;border-radius:0;box-shadow:none;transform-origin:0 0}
+.real #phone{height:var(--h);border-radius:0}.real #sys,.real #tools,.typing [data-import=TabBar]{display:none!important}@media(min-width:600px){.typing [data-sheet]{bottom:-34px!important}}
+/* what every screen brings along */
+#app a{color:inherit}#app button:active,#app a:active{opacity:.72}
+:focus-visible{outline:3px solid #0F3BE8;outline-offset:2px}.dark :focus-visible{outline-color:#9DB2FF}
+[data-brand] :focus-visible{outline-color:#FFE04F!important}
+#app ul,#app ol{list-style:none;margin:0;padding:0}
+#app [style*="overflow-x: auto"]{position:relative}
+#app input::placeholder{color:#565C7A;opacity:1}.dark #app input::placeholder{color:#AEB5D3}
+input[type=search]::-webkit-search-cancel-button{display:none}
+[data-field]{transition:box-shadow .15s}[data-field]:focus-within{box-shadow:inset 0 0 0 2px #0F3BE8}.dark [data-field]:focus-within{box-shadow:inset 0 0 0 2px #9DB2FF}[data-field] input:focus-visible{outline:none}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes sheet{from{transform:translateY(100%)}}
+@keyframes fade{from{opacity:0}}
+@keyframes acc{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage"><div id="frame"><div id="phone"><div id="app"></div><div id="sys" aria-hidden="true"><span id="clock">8:04</span><span id="levels"><svg width="78" height="13" viewBox="0 0 78 13" fill="currentColor" style="display:block"><rect x="0" y="8.5" width="3.2" height="4" rx="1"/><rect x="5.3" y="6.2" width="3.2" height="6.3" rx="1"/><rect x="10.6" y="3.6" width="3.2" height="8.9" rx="1"/><rect x="15.9" y=".5" width="3.2" height="12" rx="1"/><g transform="translate(26.2 .4)"><path d="M.75 4.35A11.1 11.1 0 0 1 16.45 4.35M3.65 7.25A7 7 0 0 1 13.55 7.25" fill="none" stroke="currentColor" stroke-width="2.3"/><path d="M8.6 12.2 5.84 9.44A3.9 3.9 0 0 1 11.36 9.44Z"/></g><g transform="translate(50.4 0)"><rect x=".5" y=".5" width="24" height="12" rx="3.8" fill="none" stroke="currentColor" opacity=".38"/><path d="M26 4.6v4.1c.8-.35 1.35-1.15 1.35-2.05S26.8 4.95 26 4.6Z" opacity=".45"/><rect x="2" y="2" width="21" height="9" rx="2.5"/></g></svg></span><i id="island"></i><i id="home"></i></div></div></div></div>
+<div id="tools"><button type="button" id="theme">Dark mode</button><button type="button" id="again">Start again</button><button type="button" id="full">Full screen</button></div>
+<script src="files/screens.js"></script>
+<script src="files/support.js"></script>
+<script src="files/player.js"></script>
+</body>
+</html>
