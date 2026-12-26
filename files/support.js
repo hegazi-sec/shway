@@ -22,6 +22,8 @@
     return v;
   };
   const fill = (s, scope) => s.replace(HOLE, (_, p) => { const v = get(p, scope); return v == null || v === false ? '' : String(v); });
+  // an Arabic screen (its root says lang="ar") shows every number in Arabic digits; Latin words and codes such as SH-20714 stay
+  let AR = false; const num = s => AR ? s.replace(/[A-Za-z][\w-]*|\d[\d.,]*/g, m => /^\d/.test(m) ? m.replace(/^(\d),(?=\d{3}(?!\d))/, '$1').replace(/\.(?=\d)/g, '٫').replace(/,(?=\d)/g, '٬').replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]) : m) : s, read = /^(aria-label|alt|placeholder)$/, isAr = l => [...l].some(n => n.lang === 'ar');
   const defs = {};
   async function load(name) {
     if (defs[name]) return defs[name];
@@ -35,13 +37,13 @@
     x.querySelectorAll(':scope > helmet').forEach(h => { [...h.children].forEach(c => document.head.appendChild(document.importNode(c, true))); h.remove(); });
     let props = {}; try { props = JSON.parse(s?.getAttribute('data-props') || '{}'); } catch (e) { err(name + ': data-props is not valid JSON: ' + e.message); }
     const C = new Function('DCLogic', (s?.textContent || 'class Component extends DCLogic{}') + '\n;return Component;')(DCLogic);
-    defs[name] = { C, nodes: [...x.childNodes], props };
+    defs[name] = { C, nodes: [...x.childNodes], props, ar: isAr(x.childNodes) };
     for (const i of x.querySelectorAll('dc-import')) await load(i.getAttribute('name'));
     return defs[name];
   }
   const EV = { ondoubleclick: 'dblclick' };
   function build(n, scope, out) {
-    if (n.nodeType === 3) { out.push(document.createTextNode(fill(n.nodeValue, scope))); return; }
+    if (n.nodeType === 3) { out.push(document.createTextNode(num(fill(n.nodeValue, scope)))); return; }
     if (n.nodeType !== 1) return;
     const t = n.localName;
     if (t === 'sc-if') { const m = (n.getAttribute('value') || '').match(WHOLE); if (!m) err('sc-if value must be a {{hole}}'); else if (get(m[1], scope)) n.childNodes.forEach(c => build(c, scope, out)); return; }
@@ -59,9 +61,9 @@
         const v = get(m[1], scope);
         if (a.name === 'ref') { typeof v === 'function' ? v(e) : v && (v.current = e); continue; }
         if (a.name === 'value' || a.name === 'checked') { e['__' + a.name] = v; if (a.name === 'value') e.setAttribute('value', v ?? ''); else if (v) e.setAttribute('checked', ''); continue; }
-        if (/^(aria|data)-/.test(a.name)) { if (v != null) e.setAttribute(a.name, String(v)); continue; }
-        if (v === false || v == null) continue; e.setAttribute(a.name, v === true ? '' : String(v));
-      } else if (a.namespaceURI) e.setAttributeNS(a.namespaceURI, a.name, a.value); else e.setAttribute(a.name, fill(a.value, scope));
+        if (/^(aria|data)-/.test(a.name)) { if (v != null) e.setAttribute(a.name, read.test(a.name) ? num(String(v)) : String(v)); continue; }
+        if (v === false || v == null) continue; e.setAttribute(a.name, v === true ? '' : read.test(a.name) ? num(String(v)) : String(v));
+      } else if (a.namespaceURI) e.setAttributeNS(a.namespaceURI, a.name, a.value); else e.setAttribute(a.name, read.test(a.name) ? num(fill(a.value, scope)) : fill(a.value, scope));
     }
     const kids = []; n.childNodes.forEach(c => build(c, scope, kids)); kids.forEach(k => e.appendChild(k)); out.push(e);
   }
@@ -85,11 +87,11 @@
     });
     old.slice(next.length).forEach(n => n.remove());
   }
-  const bundled = name => { const b = window.SCREENS && window.SCREENS[name]; if (!b) return; const t = document.createElement('template'); t.innerHTML = b.html; return defs[name] = { C: b.C(DCLogic), nodes: [...t.content.childNodes] }; };
+  const bundled = name => { const b = window.SCREENS && window.SCREENS[name]; if (!b) return; const t = document.createElement('template'); t.innerHTML = b.html; return defs[name] = { C: b.C(DCLogic), nodes: [...t.content.childNodes], ar: isAr(t.content.childNodes) }; };
   function mount(host, name, props) {
     const d = defs[name] || bundled(name); if (!d) return;
     let c = host.__c, first = !c;
-    if (!c) { c = host.__c = new d.C(props); if (!c.props) c.props = props; c.__r = () => { const o = []; let v = {}; try { v = c.renderVals() || {}; } catch (e) { err(name + ' renderVals: ' + e.message); } d.nodes.forEach(n => build(n, { ...v }, o)); morph(host, o); }; }
+    if (!c) { c = host.__c = new d.C(props); if (!c.props) c.props = props; c.__r = () => { const o = []; let v = {}; try { v = c.renderVals() || {}; } catch (e) { err(name + ' renderVals: ' + e.message); } AR = d.ar; d.nodes.forEach(n => build(n, { ...v }, o)); morph(host, o); }; }
     c.props = props || {}; c.__r(); if (first) c.componentDidMount && c.componentDidMount();
   }
   window.DC = { mount };
