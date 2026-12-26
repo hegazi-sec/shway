@@ -40,6 +40,7 @@ html:not(.on) body>*{visibility:hidden}.app:not(.on),.app:not(.on) body{backgrou
 .dark #tools button{background:#161B33;color:#F4F6FF}
 /* on a real phone the app fills the screen and the phone draws its own clock and bars, so the space kept for them (--lift) moves out of view */
 .real{--lift:42px}.real #stage{place-content:start}.real #frame{width:402px;height:var(--h);margin-left:var(--x,0);padding:0;border-radius:0;box-shadow:none;transform-origin:0 0}
+.edge{display:none;position:fixed;left:0;right:0;height:6px;z-index:9;pointer-events:none}.real .edge{display:block}
 .real #phone{height:var(--h);border-radius:0}.real #sys,.real #tools,.typing [data-import=TabBar]{display:none!important}@media(min-width:600px){.typing [data-sheet]{bottom:-34px!important}}
 /* what every screen brings along */
 [lang=ar] s{--w:max(.5px,.03em);text-decoration:none;padding:0 .18em;background:linear-gradient(to bottom right,transparent calc(50% - var(--w)),currentColor calc(50% - var(--w)) calc(50% + var(--w)),transparent calc(50% + var(--w))) 0 60%/100% .5em no-repeat}

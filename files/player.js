@@ -71,7 +71,10 @@
     // the colour at a point of the screen, looking through glass; pictures count as light
     const at = (x, y, seePictures) => { const c = [0, 0, 0]; let left = 1; for (const e of document.elementsFromPoint(r.left + x * scale, y)) { if (!app.contains(e)) break; if (seePictures && e.localName === 'img') return [255, 255, 255]; const b = getComputedStyle(e).backgroundColor.match(/[\d.]+/g).map(Number), a = left * (b[3] ?? 1); c.forEach((_, i) => { c[i] += a * b[i]; }); left -= a; if (left < .02) break; } return c.map((n, i) => Math.round(n + left * (dark ? [10, 13, 30] : [255, 255, 255])[i])); };
     sys.style.color = light(at(62, r.top + 32 * scale, true)) ? '#0A1033' : '#FFFFFF';
-    if (PHONE) { const [a, b] = [at(6, 2), at(6, innerHeight - 2)], hex = (c) => '#' + c.map((n) => n.toString(16).padStart(2, '0')).join(''), say = [hex(a), light(a), hex(b), light(b)]; if (say.join() !== told) { told = say.join(); $('meta[name=theme-color]').content = say[0]; root.style.background = document.body.style.background = say[window.Phone ? 2 : 0]; window.Phone?.bars(...say); } } // the phone's bars take the colour of the screen; an iPhone paints the strip behind its clock with the page's ground
+    if (root.classList.contains('real')) { const [a, b] = [at(6, 2), at(6, innerHeight - 2)], hex = (c) => '#' + c.map((n) => n.toString(16).padStart(2, '0')).join(''), say = [hex(a), light(a), hex(b), light(b)]; if (say.join() !== told) { told = say.join(); $('meta[name=theme-color]').content = say[0];
+      if (PHONE) { root.style.background = document.body.style.background = say[window.Phone ? 2 : 0]; window.Phone?.bars(...say); } // the phone's bars take the colour of the screen; an iPhone paints the strip behind its clock with the page's ground
+      else { document.querySelectorAll('.edge').forEach((e) => e.remove()); document.body.insertAdjacentHTML('beforeend', `<i class="edge" style="top:0;background:${say[0]}"></i><i class="edge" style="bottom:0;background:${say[2]}"></i>`); } // Safari colours its strips above and below the page after what stands still at the edges, but looks at each element only once: a new colour needs a new element
+    } }
   }); };
   app.addEventListener('scroll', tint, true); new MutationObserver(tint).observe(app, { subtree: true, childList: true, attributes: true });
 
